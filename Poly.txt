@@ -1,0 +1,151 @@
+To Develop a Program in C for the following operations on Singly Circular Linked List (SCLL) with
+header nodes.
+a. Read the polynomial: degree of the polynomial, terms (coefficient and power).
+b. Represent the Polynomial in one variable based on degree.
+c. Find the sum of two polynomials POLY1 and POLY2 and store the result in POLYSUM.
+Support the program with appropriate functions for each of the above operations.4
+
+#include <stdio.h>
+#include <stdlib.h>
+struct Node {
+int coeff;
+int power;
+struct Node *next;
+};
+/* Create a new node */
+struct Node* createNode(int coeff, int power) {
+struct Node *newNode;
+newNode = (struct Node*)malloc(sizeof(struct Node));
+newNode->coeff = coeff;
+newNode->power = power;
+newNode->next = NULL;
+return newNode;
+}
+/* Insert a term into the circular linked list */
+void insertTerm(struct Node *first, int coeff, int power) {
+struct Node *newNode, *temp;
+newNode = createNode(coeff, power);
+temp = first;
+while (temp->next != first) {
+temp = temp->next;
+}
+newNode->next = first;
+temp->next = newNode;
+}
+/* Read polynomial */
+void readPolynomial(struct Node *first) {
+int degree, i, coeff;
+printf("Enter degree of polynomial: ");
+scanf("%d", &degree);
+printf("Enter coefficients:\n");
+for (i = degree; i >= 0; i--) {
+printf("Coefficient of x^%d: ", i);
+scanf("%d", &coeff);
+if (coeff != 0) {
+insertTerm(first, coeff, i);
+}
+}
+}
+/* Display polynomial */
+void displayPolynomial(struct Node *first) {
+struct Node *temp;
+int firstTerm = 1;
+temp = first->next;
+if (temp == first) {
+printf("0");
+return;
+}
+while (temp != first) {
+if (!firstTerm && temp->coeff > 0)
+printf(" + ");
+if (temp->coeff < 0)
+printf(" - ");
+if (temp->coeff < 0)
+printf("%d", -temp->coeff);
+else
+printf("%d", temp->coeff);
+if (temp->power > 0)
+printf("x");
+if (temp->power > 1)
+printf("^%d", temp->power);
+firstTerm = 0;
+temp = temp->next;
+}
+}
+/* Add two polynomials */
+void addPolynomial(struct Node *first1, struct Node *first2,
+struct Node *firstSum) {
+struct Node *p, *q;
+int coeff;
+p = first1->next;
+q = first2->next;
+while (p != first1 && q != first2) {
+if (p->power == q->power) {
+coeff = p->coeff + q->coeff;
+if (coeff != 0)
+insertTerm(firstSum, coeff, p->power);
+p = p->next;
+q = q->next;
+}
+else if (p->power > q->power) {
+insertTerm(firstSum, p->coeff, p->power);
+p = p->next;
+}
+else {
+insertTerm(firstSum, q->coeff, q->power);
+q = q->next;
+}
+}
+/* Remaining terms of first polynomial */
+while (p != first1) {
+insertTerm(firstSum, p->coeff, p->power);
+p = p->next;
+}
+/* Remaining terms of second polynomial */
+while (q != first2) {
+insertTerm(firstSum, q->coeff, q->power);
+q = q->next;
+}
+}
+int main() {
+struct Node *poly1, *poly2, *polysum;
+poly1 = createNode(0, 0);
+poly2 = createNode(0, 0);
+polysum = createNode(0, 0);
+/* Make the lists circular */
+poly1->next = poly1;
+poly2->next = poly2;
+polysum->next = polysum;
+printf("\nEnter POLY1\n");
+readPolynomial(poly1);
+printf("\nEnter POLY2\n");
+readPolynomial(poly2);
+printf("\nPOLY1 = ");
+displayPolynomial(poly1);
+printf("\nPOLY2 = ");
+displayPolynomial(poly2);
+addPolynomial(poly1, poly2, polysum);
+printf("\nPOLYSUM = ");
+displayPolynomial(polysum);
+return 0;
+}
+
+
+Output:
+Enter POLY1
+Enter degree of polynomial: 3
+Enter coefficients:
+Coefficient of x^3: 4
+Coefficient of x^2: 3
+Coefficient of x^1: 6
+Coefficient of x^0: 2
+Enter POLY2
+Enter degree of polynomial: 3
+Enter coefficients:
+Coefficient of x^3: 5
+Coefficient of x^2: 6
+Coefficient of x^1: 2
+Coefficient of x^0: 1
+POLY1 = 4x^3 + 3x^2 + 6x + 2
+POLY2 = 5x^3 + 6x^2 + 2x + 1
+POLYSUM = 9x^3 + 9x^2 + 8x + 3

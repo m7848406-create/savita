@@ -1,0 +1,391 @@
+Develop a C program by selecting suitable data structure to manage hierarchical data/information
+having keys (numeric). The program shall provide appropriate operations such as insertion of information,
+traversal (display of all information), quick search for information based on the key. Demonstrate the
+solution using relevant test cases.
+
+#include <stdio.h>
+#include <stdlib.h>
+struct Node
+{
+int key;
+struct Node *left;
+struct Node *right;
+};
+/* Create a new node */
+struct Node* create(int key)
+{
+struct Node *p;
+p = (struct Node*)malloc(sizeof(struct Node));
+p->key = key;
+p->left = NULL;
+p->right = NULL;
+return p;
+}
+/* Insert a key */
+struct Node* insert(struct Node *root, int key)
+{
+if (root == NULL)
+return create(key);
+if (key < root->key)
+root->left = insert(root->left, key);
+else if (key > root->key)
+root->right = insert(root->right, key);
+return root;
+}
+/* Inorder traversal */
+void inorder(struct Node *root)
+{
+if (root != NULL)
+{
+inorder(root->left);
+printf("%d ", root->key);
+inorder(root->right);
+}
+}
+/* Search a key */
+void search(struct Node *root, int key)
+{
+if (root == NULL)
+{
+printf("Key not found\n");
+return;
+}
+if (root->key == key)
+{
+printf("Key found\n");
+return;
+}
+if (key < root->key)
+search(root->left, key);
+else
+search(root->right, key);
+}
+int main()
+{
+struct Node *root = NULL;
+int choice, key;
+while (1)
+{
+printf("\n\n--- BINARY SEARCH TREE ---");
+printf("\n1. Insert");
+printf("\n2. Display");
+printf("\n3. Search");
+printf("\n4. Exit");
+printf("\nEnter choice: ");
+scanf("%d", &choice);
+switch (choice)
+{
+case 1:
+printf("Enter key: ");
+scanf("%d", &key);
+root = insert(root, key);
+printf("Key inserted successfully\n");
+break;
+case 2:
+printf("Tree elements: ");
+inorder(root);
+printf("\n");
+break;
+case 3:
+printf("Enter key to search: ");
+scanf("%d", &key);
+search(root, key);
+break;
+case 4:
+exit(0);
+default:
+printf("Invalid choice\n");
+}
+}
+return 0;
+}
+Output:
+--- BINARY SEARCH TREE ---
+1. Insert
+2. Display
+3. Search
+4. Exit
+Enter choice: 1
+Enter key: 40
+Key inserted successfully
+--- BINARY SEARCH TREE ---
+1. Insert
+2. Display
+3. Search
+4. Exit
+Enter choice: 2
+Tree elements: 40
+--- BINARY SEARCH TREE ---
+1. Insert
+2. Display
+3. Search
+4. Exit
+Enter choice: 1
+Enter key: 50
+Key inserted successfully
+--- BINARY SEARCH TREE ---
+1. Insert
+2. Display
+3. Search
+4. Exit
+Enter choice: 2
+Tree elements: 40 50
+--- BINARY SEARCH TREE ---
+1. Insert
+2. Display
+3. Search
+4. Exit
+Enter choice: 1
+Enter key: 30
+Key inserted successfully
+--- BINARY SEARCH TREE ---
+1. Insert
+2. Display
+3. Search
+4. Exit
+Enter choice: 2
+Tree elements: 30 40 50
+--- BINARY SEARCH TREE ---
+1. Insert
+2. Display
+3. Search
+4. Exit
+Enter choice: 3
+Enter key to search: 40
+Key found
+--- BINARY SEARCH TREE ---
+1. Insert
+2. Display
+3. Search
+4. Exit
+Enter choice: 3
+Enter key to search: 60
+Key not found
+--- BINARY SEARCH TREE ---
+1. Insert
+2. Display
+3. Search
+4. Exit
+Enter choice: 4
+
+
+
+Develop a C program to store employee records having fields: emp-no, name, designation, department)
+using suitable Indexing mechanism. The program shall support record management operations such adding
+new employee, search for employee details based on emp-no, remove employee record based on emp-no, and
+display employee records based on department. Demonstrate the correctness of the implementation using
+appropriate test cases.
+
+#include <stdio.h>
+#include <string.h>
+#define SIZE 10
+struct employee
+{
+int empno;
+char name[20];
+char desig[20];
+char dept[20];
+int used;
+};
+struct employee ht[SIZE];
+/* Hash function */
+int hash(int empno)
+{
+return empno % SIZE;
+}
+/* Add employee */
+void add()
+{
+struct employee e;
+int i, index;
+printf("Enter Emp No: ");
+scanf("%d", &e.empno);
+printf("Enter Name: ");
+scanf("%s", e.name);
+printf("Enter Designation: ");
+scanf("%s", e.desig);
+printf("Enter Department: ");
+scanf("%s", e.dept);
+index = hash(e.empno);
+/* Linear probing */
+i = index;
+while (ht[i].used == 1)
+{
+i = (i + 1) % SIZE;
+if (i == index)
+{
+printf("Hash table is full\n");
+return;
+}
+}
+ht[i] = e;
+ht[i].used = 1;
+printf("Employee added at index %d\n", i);
+}
+/* Search employee */
+void search()
+{
+int empno, i, index;
+printf("Enter Emp No to search: ");
+scanf("%d", &empno);
+index = hash(empno);
+i = index;
+while (ht[i].used == 1)
+{
+if (ht[i].empno == empno)
+{
+printf("\nEmployee Found\n");
+printf("Emp No: %d\n", ht[i].empno);
+printf("Name: %s\n", ht[i].name);
+printf("Designation: %s\n", ht[i].desig);
+printf("Department: %s\n", ht[i].dept);
+return;
+}
+i = (i + 1) % SIZE;
+if (i == index)
+break;
+}
+printf("Employee not found\n");
+}
+/* Delete employee */
+void delete()
+{
+int empno, i, index;
+printf("Enter Emp No to delete: ");
+scanf("%d", &empno);
+index = hash(empno);
+i = index;
+while (ht[i].used == 1)
+{
+if (ht[i].empno == empno)
+{
+ht[i].used = 0;
+printf("Employee deleted\n");
+return;
+}
+i = (i + 1) % SIZE;
+if (i == index)
+break;
+}
+printf("Employee not found\n");
+}
+/* Display by department */
+void display()
+{
+char dept[20];
+int i, found = 0;
+printf("Enter Department: ");
+scanf("%s", dept);
+printf("\nEmployees in %s department:\n", dept);
+for (i = 0; i < SIZE; i++)
+{
+if (ht[i].used == 1 &&
+strcmp(ht[i].dept, dept) == 0)
+{
+printf("%d %s %s %s\n",
+ht[i].empno,
+ht[i].name,
+ht[i].desig,
+ht[i].dept);
+found = 1;
+}
+}
+if (found == 0)
+printf("No employees found\n");
+}
+int main()
+{
+int choice, i;
+/* Initialize hash table */
+for (i = 0; i < SIZE; i++)
+ht[i].used = 0;
+while (1)
+{
+printf("\n1. Add Employee");
+printf("\n2. Search Employee");
+printf("\n3. Delete Employee");
+printf("\n4. Display by Department");
+printf("\n5. Exit");
+printf("\nEnter choice: ");
+scanf("%d", &choice);
+switch (choice)
+{
+case 1: add(); break;
+case 2: search(); break;
+case 3: delete(); break;
+case 4: display(); break;
+case 5: return 0;
+default: printf("Invalid choice\n");
+}
+}
+}
+Output:
+1. Add Employee
+2. Search Employee
+3. Delete Employee
+4. Display by Department
+5. Exit
+Enter choice: 1
+Enter Emp No: 101
+Enter Name: Ravi
+Enter Designation: Manager
+Enter Department: HR
+Employee added at index 1
+1. Add Employee
+2. Search Employee
+3. Delete Employee
+4. Display by Department
+5. Exit
+Enter choice: 1
+Enter Emp No: 111
+Enter Name: Anil
+Enter Designation: Developer
+Enter Department: IT
+Employee added at index 2
+1. Add Employee
+2. Search Employee
+3. Delete Employee
+4. Display by Department
+5. Exit
+Enter choice: 1
+Enter Emp No: 121
+Enter Name: Kiran
+Enter Designation: Tester
+Enter Department: IT
+Employee added at index 3
+1. Add Employee
+2. Search Employee
+3. Delete Employee
+4. Display by Department
+5. Exit
+Enter choice: 2
+Enter Emp No to search: 111
+Employee Found
+Emp No: 111
+Name: Anil
+Designation: Developer
+Department: IT
+1. Add Employee
+2. Search Employee
+3. Delete Employee
+4. Display by Department
+5. Exit
+Enter choice: 4
+Enter Department: IT
+Employees in IT department:
+111 Anil Developer IT
+121 Kiran Tester IT
+1. Add Employee
+2. Search Employee
+3. Delete Employee
+4. Display by Department
+5. Exit
+Enter choice: 3
+Enter Emp No to delete: 111
+Employee deleted
+1. Add Employee
+2. Search Employee
+3. Delete Employee
+4. Display by Department
+5. Exit
+Enter choice: 5

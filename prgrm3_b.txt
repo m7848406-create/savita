@@ -1,0 +1,233 @@
+#include<stdio.h>
+#include<stdlib.h>
+#include<string.h>
+struct Node
+{
+ char partno[20];
+ char name[20];
+ char model[20];
+ char desc[50];
+ struct Node *left;
+ struct Node *right;
+};
+struct Node* insertNode(struct Node *root, struct Node *p)
+{
+ if (root == NULL)
+ return p;
+ if (strcmp(p->partno, root->partno) < 0)
+ root->left = insertNode(root->left, p);
+ else
+ root->right = insertNode(root->right, p);
+ return root;
+}
+struct Node* create()
+{
+ struct Node *p;
+ p = (struct Node*)malloc(sizeof(struct Node));
+ printf("Enter Part Number: ");
+ scanf("%s", p->partno);
+ printf("Enter Part Name: ");
+ scanf("%s", p->name);
+ printf("Enter Model Number: ");
+ scanf("%s", p->model);
+ printf("Enter Description: ");
+ scanf("%s", p->desc);
+ p->left = NULL;
+ p->right = NULL;
+ return p;
+}
+/* Add a new part */
+struct Node* insert(struct Node *root)
+{
+ struct Node *p;
+ p = create();
+ if (root == NULL)
+ return p;
+ return insertNode(root, p);
+}
+/* Search a part */
+void search(struct Node *root)
+{
+ char key[20];
+ printf("Enter Part Number: ");
+ scanf("%s", key);
+ while (root != NULL)
+ {
+ if (strcmp(key, root->partno) == 0)
+ {
+ printf("\nPart Number: %s", root->partno);
+ printf("\nPart Name: %s", root->name);
+ printf("\nModel Number: %s", root->model);
+ printf("\nDescription: %s\n", root->desc);
+ return;
+ }
+ if (strcmp(key, root->partno) < 0)
+ root = root->left;
+ else
+ root = root->right;
+ }
+ printf("Part not found\n");
+}
+/* Display all parts */
+void display(struct Node *root)
+{
+ if (root != NULL)
+ {
+ display(root->left);
+ printf("%s\t%s\t%s\t%s\n",
+ root->partno,
+ root->name,
+ root->model,
+ root->desc);
+ display(root->right);
+ }
+}
+/* Find smallest node */
+struct Node* minNode(struct Node *root)
+{
+ while (root->left != NULL)
+ root = root->left;
+ return root;
+}
+/* Delete a part */
+struct Node* deletePart(struct Node *root, char key[])
+{
+ struct Node *temp;
+ if (root == NULL)
+ {
+ printf("Part not found\n");
+ return root;
+ }
+ if (strcmp(key, root->partno) < 0)
+ root->left = deletePart(root->left, key);
+ else if (strcmp(key, root->partno) > 0)
+ root->right = deletePart(root->right, key);
+ else
+ {
+ if (root->left == NULL)
+ {
+ temp = root->right;
+ free(root);
+ printf("Part deleted successfully\n");
+ return temp;
+ }
+ if (root->right == NULL)
+ {
+ temp = root->left;
+ free(root);
+ printf("Part deleted successfully\n");
+ return temp;
+ }
+ temp = minNode(root->right);
+ strcpy(root->partno, temp->partno);
+ strcpy(root->name, temp->name);
+ strcpy(root->model, temp->model);
+ strcpy(root->desc, temp->desc);
+ root->right = deletePart(root->right, temp->partno);
+ }
+ return root;
+}
+int main()
+{
+ struct Node *root = NULL;
+ char key[20];
+ int choice;
+ while (1)
+ {
+ printf("\n\n--- PART INVENTORY ---");
+ printf("\n1. Add Part");
+ printf("\n2. Remove Part");
+ printf("\n3. Search Part");
+ printf("\n4. Display All Parts");
+ printf("\n5. Exit");
+ printf("\nEnter choice: ");
+ scanf("%d", &choice);
+ switch (choice)
+ {
+ case 1:
+ root = insert(root);
+ printf("Part added successfully\n");
+ break;
+ case 2:
+ printf("Enter Part Number to delete: ");
+ scanf("%s", key);
+ root = deletePart(root, key);
+ break;
+ case 3:
+ search(root);
+ break;
+ case 4:
+ printf("\nPart No\tName\tModel\tDescription\n");
+ display(root);
+ break;
+ case 5:
+ exit(0);
+ default:
+ printf("Invalid choice\n");
+ }
+ }
+ return 0;
+}
+Output:
+--- PART INVENTORY ---
+1. Add Part
+2. Remove Part
+3. Search Part
+4. Display All Parts
+5. Exit
+Enter choice: 1
+Enter Part Number: 101
+Enter Part Name: aaa
+Enter Model Number: 11111
+Enter Description: qqqq
+Part added successfully
+--- PART INVENTORY ---
+1. Add Part
+2. Remove Part
+3. Search Part
+4. Display All Parts
+5. Exit
+Enter choice: 1
+Enter Part Number: 102
+Enter Part Name: bbb
+Enter Model Number: 1112
+Enter Description: aaaa
+Part added successfully
+--- PART INVENTORY ---
+1. Add Part
+2. Remove Part
+3. Search Part
+4. Display All Parts
+5. Exit
+Enter choice: 4
+Part No Name Model Description
+101 aaa 11111 qqqq
+102 bbb 1112 aaaa
+--- PART INVENTORY ---
+1. Add Part
+2. Remove Part
+3. Search Part
+4. Display All Parts
+5. Exit
+Enter choice: 3
+Enter Part Number: 102
+Part Number: 102
+Part Name: bbb
+Model Number: 1112
+Description: aaaa
+--- PART INVENTORY ---
+1. Add Part
+2. Remove Part
+3. Search Part
+4. Display All Parts
+5. Exit
+Enter choice: 2
+Enter Part Number to delete: 102
+Part deleted successfully
+--- PART INVENTORY ---
+1. Add Part
+2. Remove Part
+3. Search Part
+4. Display All Parts
+5. Exit
+Enter choice: 5

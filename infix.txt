@@ -1,0 +1,101 @@
+
+#include <stdio.h>
+#include <ctype.h>
+
+char stack[20];
+int top = -1;
+
+void push(char item)
+{
+    stack[++top] = item;
+}
+
+char pop()
+{
+    return stack[top--];
+}
+
+int priority(char c)
+{
+    switch (c)
+    {
+        case '^':
+        case '$': return 3;
+
+        case '*':
+        case '/':
+        case '%': return 2;
+
+        case '+':
+        case '-': return 1;
+
+        default: return 0;
+    }
+}
+
+void infixtopostfix()
+{
+    char infix[20], postfix[20];
+    int i, j = 0;
+
+    printf("Enter infix expression: ");
+    fgets(infix, sizeof(infix), stdin);
+
+    for (i = 0; infix[i] != '\0'; i++)
+    {
+        if (infix[i] == '\n')
+            break;
+
+        if (isalnum((unsigned char)infix[i]))
+        {
+            postfix[j++] = infix[i];
+        }
+        else if (infix[i] == '(' ||
+                 infix[i] == '{' ||
+                 infix[i] == '[')
+        {
+            push(infix[i]);
+        }
+        else if (infix[i] == ')' ||
+                 infix[i] == '}' ||
+                 infix[i] == ']')
+        {
+            while (top != -1 &&
+                   stack[top] != '(' &&
+                   stack[top] != '{' &&
+                   stack[top] != '[')
+            {
+                postfix[j++] = pop();
+            }
+
+            if (top != -1)
+                pop();
+        }
+        else if (priority(infix[i]) > 0)
+        {
+            while (top != -1 &&
+                   priority(stack[top]) >= priority(infix[i]) &&
+                   stack[top] != '(' &&
+                   stack[top] != '{' &&
+                   stack[top] != '[')
+            {
+                postfix[j++] = pop();
+            }
+
+            push(infix[i]);
+        }
+    }
+
+    while (top != -1)
+        postfix[j++] = pop();
+
+    postfix[j] = '\0';
+
+    printf("Postfix: %s\n", postfix);
+}
+
+int main()
+{
+    infixtopostfix();
+    return 0;
+}

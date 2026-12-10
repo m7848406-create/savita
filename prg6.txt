@@ -1,0 +1,177 @@
+Develop a Program in C for the following:
+a. Create a Binary Tree (createTree) by inserting integer elements as keys entered by the user in level
+order.
+b. Implement the following functions:
+i. createTree() – Create a binary tree through key Insertions.
+ii. preorder() – Display the elements using Preorder Traversal.
+iii. inorder() – Display the elements using Inorder Traversal.
+iv. postorder() – Display the elements using Postorder Traversal.
+c. Develop a menu-driven interface with the following options:
+• Create Binary Tree.
+• Display Preorder Traversal.
+• Display Inorder Traversal.
+• Display Postorder Traversal.
+• Exit
+
+#include <stdio.h>
+#include <stdlib.h>
+struct Node {
+ int data;
+ struct Node *left, *right;
+};
+// Create a new node
+struct Node* newNode(int data) {
+ struct Node *p = (struct Node*)malloc(sizeof(struct Node));
+ p->data = data;
+ p->left = p->right = NULL;
+ return p;
+}
+// Create tree using level order
+
+struct Node* createTree() {
+ struct Node *root, *q[100];
+ int n, i, data, front = 0, rear = 0;
+ printf("Enter number of nodes: ");
+ scanf("%d", &n);
+ if (n == 0)
+ return NULL;
+ printf("Enter elements: ");
+ scanf("%d", &data);
+ root = newNode(data);
+ q[rear++] = root;
+ for (i = 1; i < n; i++) {
+ scanf("%d", &data);
+ struct Node *p = newNode(data);
+ if (q[front]->left == NULL)
+ q[front]->left = p;
+ else {
+ q[front]->right = p;
+ front++;
+ }
+ q[rear++] = p;
+ }
+ return root;
+}
+// Preorder: Root Left Right
+void preorder(struct Node *root) {
+ if (root != NULL) {
+ printf("%d ", root->data);
+ preorder(root->left);
+ preorder(root->right);
+ }
+}
+// Inorder: Left Root Right
+void inorder(struct Node *root) {
+ if (root != NULL) {
+ inorder(root->left);
+ printf("%d ", root->data);
+ inorder(root->right);
+ }
+}
+// Postorder: Left Right Root
+void postorder(struct Node *root) {
+ if (root != NULL) {
+ postorder(root->left);
+ postorder(root->right);
+ printf("%d ", root->data);
+ }
+}
+int main() {
+ struct Node *root = NULL;
+ int choice;
+ while (1) {
+ printf("\n\n--- BINARY TREE ---");
+ printf("\n1. Create Binary Tree");
+ printf("\n2. Preorder");
+ printf("\n3. Inorder");
+ printf("\n4. Postorder");
+ printf("\n5. Exit");
+ printf("\nEnter choice: ");
+ scanf("%d", &choice);
+ switch (choice) {
+ case 1:
+ root = createTree();
+ printf("Tree created successfully.");
+ break;
+ case 2:
+ if (root == NULL)
+ printf("Tree is empty");
+ else
+ {
+printf("Preorder: ");
+ preorder(root);
+}
+ break;
+ case 3:
+ if (root == NULL)
+ printf("Tree is empty");
+ else
+ {
+ printf("Inorder: ");
+ inorder(root);
+}
+ break;
+ case 4:
+ if (root == NULL)
+ printf("Tree is empty");
+ else
+ {
+ printf("Postorder: ");
+ postorder(root);
+}
+ break;
+ case 5:
+ printf("Exit...");
+ exit(0);
+ default:
+ printf("Invalid choice!");
+ }
+ }
+ return 0;
+}
+
+Output:
+--- BINARY TREE ---
+1. Create Binary Tree
+2. Preorder
+3. Inorder
+4. Postorder
+5. Exit
+Enter choice: 1
+Enter number of nodes: 7
+Enter elements: 1 2 3 4 5 6 7
+Tree created successfully.
+--- BINARY TREE ---
+1. Create Binary Tree
+2. Preorder
+3. Inorder
+4. Postorder
+5. Exit
+Enter choice: 2
+Preorder: 1 2 4 5 3 6 7
+--- BINARY TREE ---
+1. Create Binary Tree
+2. Preorder
+3. Inorder
+4. Postorder
+5. Exit
+Enter choice: 3
+Data Structures Laboratory [1BCSL306]
+Department of CSE, PESITM, Shivamogga 45
+Inorder: 4 2 5 1 6 3 7
+--- BINARY TREE ---
+1. Create Binary Tree
+2. Preorder
+3. Inorder
+4. Postorder
+5. Exit
+Enter choice: 4
+Postorder: 4 5 2 6 7 3 1
+--- BINARY TREE ---
+1. Create Binary Tree
+2. Preorder
+3. Inorder
+4. Postorder
+5. Exit
+Enter choice: 5
+Exit...
